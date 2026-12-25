@@ -168,6 +168,8 @@ Installed an intercept hook in `WndProc` at `0x431ac` translating top-row keycod
 0047f470: c3                    ret
 ```
 
+> **Note:** The disassembly excerpt above is missing a `ret` after `0047f466: mov $0x6b, %eax` (without it, execution falls through and overwrites `VK_ADD` with `VK_SUBTRACT`). Exact patched bytes should be confirmed against the distributed `Hero.exe` binary.
+
 ---
 
 ## 7. CD-ROM Disc 2 DRM Bypass (`0x004331e0`)
@@ -192,23 +194,23 @@ The routine is forced to return success (`%eax = 1`), enabling 100% portable dri
 ## 8. Proprietary Binary File Formats
 
 ### A. `stage.ini` (General & Unit Database)
-- **File Size**: Fixed 127,240 bytes.
-- **Roster Structure**:
-  - `0x000000 - 0x0198c0`: **396 General Records** (264 bytes/record).
-    - Offset `0x00`: `char name[20]` (Null-terminated string).
-    - Offset `0x14`: `uint16_t portrait_id`.
-    - Offset `0x16`: `uint8_t leadership`, `strength`, `intelligence`, `politics`.
-    - Offset `0x20`: Troop company capacity and specialization flags.
-  - `0x0198c0 - 0x01aae0`: **34 Castle Records** (136 bytes/record).
-  - `0x01aae0 - 0x01d0a0`: **110 Soldier / Regiment Records** (88 bytes/record).
-  - `0x01d0a0 - 0x01f108`: **24 Magic Spells & 59 Inventory Items**.
+- **File Size**: Fixed 127,240 bytes (`0x1f108`).
+- **Roster Structure** (each section begins with a `uint32_t` record count; each record starts with a `uint32_t` payload-size prefix, and the file ends with 4 trailing zero bytes at `0x1f104`–`0x1f108`):
+  - `0x000000`–`0x019e94`: `uint32_t count` (`396`) + **396 General Records** (**268 bytes/record**; `payload_size=264`).
+    - Record offset `0x04`: `char name[20]` (null-terminated string).
+  - `0x019e94`–`0x01b1b8`: `uint32_t count` (`34`) + **34 Castle Records** (**144 bytes/record**; `payload_size=136` + 4-byte field at `0x04`).
+    - Record offset `0x08`: `char name[20]` (null-terminated string).
+  - `0x01b1b8`–`0x01d944`: `uint32_t count` (`110`) + **110 Soldier / Regiment Records** (**92 bytes/record**; `payload_size=88`).
+    - Record offset `0x04`: `char name[20]` (null-terminated string).
+  - `0x01d944`–`0x01e068`: `uint32_t count` (`24`) + **24 Magic Spell Records** (**76 bytes/record**; `payload_size=72`).
+    - Record offset `0x04`: `char name[20]` (null-terminated string).
+  - `0x01e068`–`0x01f104`: `uint32_t count` (`59`) + **59 Inventory Item Records** (**72 bytes/record**; `payload_size=68`).
+    - Record offset `0x04`: `char name[20]` (null-terminated string).
 
-### B. `windows.dat`, `selects.dat`, `netgraphics.dat` (Sprite Archives)
+### B. `windows.dat`, `selects.dat`, `netGraphics.dat` (Sprite Archives)
 - **Header Structure**:
-  - `uint32_t num_sprites`: Total count of graphic elements.
-  - `uint32_t index_table[num_sprites]`: Absolute file offset table for each sprite record.
+  - Offset `0x0000`: `uint32_t index_table[350]` (`0x578` bytes): Absolute file offset table for each sprite record (no leading `num_sprites` header field).
 - **Sprite Record Structure**:
-  - `int16_t width, height`: Dimensions.
-  - `int16_t hotspot_x, hotspot_y`: Anchor coordinates.
-  - `uint8_t encoding`: RLE compressed or linear indexed 8-bit palette pixels.
-- **Palette**: Master 256-color palette with transparent index `0x00` (cyan key `RGB(0, 255, 255)`).
+  - `uint16_t width, height` (`<HH`, 4 bytes): Sprite dimensions.
+  - `uint8_t pixels[width * height]`: Linear 8-bit indexed palette pixels directly following dimensions.
+- **Palette**: External 256-color RGB palette (the localization scripts reuse the palette from `mainmenu_en.bmp` / `*_zh.bmp`).

@@ -56,7 +56,13 @@ def main():
         sys.exit(0)
 
     arg = sys.argv[1].lower()
-    incept = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    incept = None
+    if len(sys.argv) > 2:
+        try:
+            incept = int(sys.argv[2])
+        except ValueError:
+            print(f"Error: invalid inception delay '{sys.argv[2]}'")
+            sys.exit(1)
 
     if arg in PRESETS:
         thresh, def_inc = PRESETS[arg]
@@ -68,6 +74,13 @@ def main():
         except ValueError:
             print(f"Error: unknown preset or invalid number '{arg}'")
             sys.exit(1)
+
+    if not (0 <= thresh <= 127):
+        print(f"Error: threshold must be in range 0..127 (got {thresh})")
+        sys.exit(1)
+    if incept is not None and not (0 <= incept <= 127):
+        print(f"Error: inception delay must be in range 0..127 (got {incept})")
+        sys.exit(1)
 
     for p in BIN_PATHS:
         patch_bin(p, thresh, incept)

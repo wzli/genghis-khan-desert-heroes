@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from collections import Counter
 import os, struct
 from PIL import Image, ImageDraw, ImageFont
 
@@ -30,8 +31,9 @@ def main():
         w, h = struct.unpack('<HH', data[off:off+4])
         pixels = list(data[off+4:off+4+w*h])
         
-        # Determine background index from inner area
-        bg_idx = pixels[(h // 2) * w + (w // 2)]
+        # Determine dominant background index from interior area
+        interior = [pixels[y * w + x] for y in range(by, h - by) for x in range(bx, w - bx)]
+        bg_idx = Counter(interior or pixels).most_common(1)[0][0]
         
         # Fill interior text area
         for y in range(by, h - by):

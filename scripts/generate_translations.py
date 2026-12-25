@@ -182,6 +182,15 @@ UNITS = {
     "水車": "Waterwheel",
     "市集": "Marketplace",
     "基督聖像": "Sacred Icon",
+    "強化炮車": "Heavy Catapult",
+    "運寶車": "Treasure Wagon",
+    "步兵": "Infantry",
+    "槍兵": "Spearman",
+    "騎兵": "Cavalry",
+    "弓箭兵": "Archer",
+    "投石車": "Catapult",
+    "鐵騎": "Iron Cavalry",
+    "猛突騎": "Fierce Raider",
     "弩炮塔": "Ballista Tower",
 }
 
@@ -634,7 +643,7 @@ def translate_castle_txt():
         fields[0] = CASTLES.get(orig_name, orig_name)
         out.append('\t'.join(fields) + '\t\n')
 
-    with open(dst_file, 'w', encoding='ascii', errors='replace') as f:
+    with open(dst_file, 'w', encoding='ascii', errors='strict') as f:
         f.writelines(out)
     print(f"Generated {dst_file}")
 
@@ -656,7 +665,19 @@ def translate_general_txt():
         "落石技1": "Rock1", "崩石技2": "Rock2", "隕石技3": "Rock3",
         "落雷技1": "Bolt1", "狂雷技2": "Bolt2", "爆雷技3": "Bolt3",
         "武器1": "Wep1", "武器2": "Wep2", "武器3": "Wep3",
-        "鼓舞技": "Inspire", "說服技": "Persuade"
+        "鼓舞技": "Inspire", "說服技": "Persuade",
+        "大喝技": "Roar", "必殺技": "Special", "武器類別": "Wep_Class",
+        "物品1": "Item1", "物品2": "Item2", "物品3": "Item3", "物品4": "Item4",
+        "登場年": "Appear_Year", "登場月": "Appear_Month", "行動狀態": "Action_State",
+        "被關=1": "Jailed=1", "讀取=1": "Loaded=1", "屬性": "Attr",
+        "參照自己": "Ref_Self", "武將警戒": "Alert", "武將追捕": "Pursue",
+        "武將撤退": "Retreat", "行動方針": "AI_Policy", "伏兵 =?": "Ambush=?",
+        "圈選id": "Select_ID", "最大帶兵數": "Max_Troops", "最大武力": "Max_Force",
+        "最大智力": "Max_Intellect", "天生武力": "Base_Force", "天生智力": "Base_Intellect",
+        "變身": "Transform", "攻擊力": "Attack", "防禦力": "Defense",
+        "真武力": "True_Force", "真智力": "True_Intellect",
+        "真統御力": "True_Command", "真忠誠值": "True_Loyalty",
+        "需 糧": "Food_Cost", "需 金": "Gold_Cost"
     }
     out.append('\t'.join([header_map.get(h, h) for h in header_fields]) + '\n')
 
@@ -670,7 +691,7 @@ def translate_general_txt():
         fields[0] = en_name
         out.append('\t'.join(fields) + '\t\n')
 
-    with open(dst_file, 'w', encoding='ascii', errors='replace') as f:
+    with open(dst_file, 'w', encoding='ascii', errors='strict') as f:
         f.writelines(out)
     print(f"Generated {dst_file}")
 
@@ -701,7 +722,7 @@ def translate_soldier_txt():
         fields[0] = UNITS.get(orig_name, orig_name)
         out.append('\t'.join(fields) + '\t\n')
 
-    with open(dst_file, 'w', encoding='ascii', errors='replace') as f:
+    with open(dst_file, 'w', encoding='ascii', errors='strict') as f:
         f.writelines(out)
     print(f"Generated {dst_file}")
 
@@ -731,7 +752,7 @@ def translate_item_txt():
         fields[0] = ITEMS.get(orig_name, orig_name)
         out.append('\t'.join(fields) + '\t\n')
 
-    with open(dst_file, 'w', encoding='ascii', errors='replace') as f:
+    with open(dst_file, 'w', encoding='ascii', errors='strict') as f:
         f.writelines(out)
     print(f"Generated {dst_file}")
 
@@ -761,7 +782,7 @@ def translate_magic_txt():
         fields[0] = MAGICS.get(orig_name, orig_name)
         out.append('\t'.join(fields) + '\t\n')
 
-    with open(dst_file, 'w', encoding='ascii', errors='replace') as f:
+    with open(dst_file, 'w', encoding='ascii', errors='strict') as f:
         f.writelines(out)
     print(f"Generated {dst_file}")
 

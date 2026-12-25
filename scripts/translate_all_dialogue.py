@@ -187,8 +187,8 @@ def translate_paragraph(para):
         en = re.sub(rf'__TAG{i}__', tag, en, flags=re.IGNORECASE)
 
     # Post-clean entity translations
-    for zh, en in SORTED_NAMES:
-        en = en.replace(zh, en)
+    for zh, en_name in SORTED_NAMES:
+        en = en.replace(zh, en_name)
 
     # Wrap cleanly at 32 chars
     wrapped_lines = []
@@ -203,7 +203,7 @@ def translate_paragraph(para):
 def translate_talk_file(src_path, dst_path):
     print(f"Translating {os.path.basename(src_path)} -> {os.path.basename(dst_path)}...")
     with open(src_path, 'rb') as f:
-        content = f.read().decode('big5', 'ignore')
+        content = f.read().decode('cp950', 'ignore')
 
     out_sections = []
     lines = content.splitlines()
@@ -283,7 +283,7 @@ def translate_game_txt():
     src = os.path.join(ZH_DIR, 'Game.txt')
     dst = os.path.join(EN_DIR, 'Game.txt')
     with open(src, 'rb') as f:
-        lines = f.read().decode('big5', 'ignore').splitlines()
+        lines = f.read().decode('cp950', 'ignore').splitlines()
 
     out_lines = []
     batch = []
@@ -293,6 +293,8 @@ def translate_game_txt():
         joined = '\n'.join(batch)
         trans = translate_gt(joined)
         res = trans.splitlines()
+        if len(res) != len(batch):
+            res = [' '.join(translate_gt(line).splitlines()) for line in batch]
         for idx, (orig, t_line) in enumerate(zip(batch, res)):
             clean_t = clean_punct(t_line)
             for zh, en in SORTED_NAMES:
@@ -424,7 +426,7 @@ def translate_all_spr_files():
             if not raw_name:
                 continue
             try:
-                zh_name = raw_name.decode('big5').strip()
+                zh_name = raw_name.decode('cp950').strip()
             except Exception:
                 continue
 
