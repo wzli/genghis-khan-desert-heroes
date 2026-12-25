@@ -24,6 +24,10 @@ while [[ $# -gt 0 ]]; do
             exit 0
             ;;
         --lang|-l)
+            if [ $# -lt 2 ]; then
+                echo "Error: --lang requires a value (en or zh)." >&2
+                exit 1
+            fi
             SELECTED_LANG="$2"
             shift 2
             ;;
@@ -41,7 +45,6 @@ done
 # Clean up any stale instances before launching
 flatpak kill org.winehq.Wine 2>/dev/null || true
 pkill -9 -x "Hero.exe" 2>/dev/null || true
-pkill -9 -f "org.winehq.Wine" 2>/dev/null || true
 sleep 0.5
 
 # Ensure game assets exist, or run setup.sh automatically
@@ -91,6 +94,9 @@ fi
 
 # Determine Wine invocation method
 if command -v wine &>/dev/null; then
+    if locale -a 2>/dev/null | grep -iq '^zh_TW\.utf-\?8$'; then
+        exec env LC_ALL="$WINE_LC_ALL" LANG="$WINE_LANG" wine Hero.exe
+    fi
     exec wine Hero.exe
 elif command -v flatpak &>/dev/null && flatpak info org.winehq.Wine &>/dev/null; then
     exec flatpak run --env=WINEDLLOVERRIDES="ddraw=n,b;winmm=n,b" \

@@ -73,9 +73,17 @@ def main():
         data[off:off+20] = pad_name(name)
 
     # Sec 5: Items (59)
+    item_aliases = {
+        'Heaven Reliant Sword': 'Heavenly Sword',
+        'Six Secret Teachings': 'Six Secret Teach.',
+        'Analects of Confucius': 'Confucius Analects',
+        'Treatise on Astronomy': 'Astronomy Treatise',
+        'Travels of Marco Polo': 'Marco Polo Travels',
+    }
     for i in range(59):
         off = 0x1e068 + 4 + i * 72 + 4
         name = en_items[i]
+        name = item_aliases.get(name, name)
         data[off:off+20] = pad_name(name)
 
     assert len(data) == 127240, f"Size changed: {len(data)} != 127240"

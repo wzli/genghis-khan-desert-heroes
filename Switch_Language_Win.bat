@@ -1,5 +1,6 @@
 @echo off
-setlocal
+chcp 65001 >nul
+setlocal enabledelayedexpansion
 echo ==========================================================
 echo  成吉思汗之大漠英雄傳 (Genghis Khan 1999) - Language Switcher
 echo ==========================================================
@@ -39,7 +40,7 @@ if "%choice%"=="1" (
         copy /y "%%F" "!fname:_en=!%%~xF" >nul
     )
     echo English > .current_language
-    echo [OK] Game language set to English!
+    echo [OK] Game language set to English^!
 ) else if "%choice%"=="2" (
     echo Switching to Traditional Chinese...
     copy /y text_zh\*.txt . >nul
@@ -69,7 +70,7 @@ if "%choice%"=="1" (
         copy /y "%%F" "!fname:_zh=!%%~xF" >nul
     )
     echo Traditional Chinese > .current_language
-    echo [OK] Game language set to Traditional Chinese!
+    echo [OK] Game language set to Traditional Chinese^!
 ) else (
     echo Invalid choice.
 )

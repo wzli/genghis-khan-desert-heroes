@@ -19,8 +19,9 @@ if [ ! -f "$DIR/assets/game/Hero.exe" ] && [ ! -f "$DIR/assets/game/Hero.exe.en"
     DL_BACKUP="https://archive.org/download/genghis-khan-desert-heroes-1999-native/Genghis_Khan_Desert_Heroes_v1.0_Bilingual.7z"
     DL_CHINA="https://ghfast.top/https://github.com/wzli/genghis-khan-desert-heroes/releases/download/v1.0/Genghis_Khan_Desert_Heroes_v1.0_Bilingual.7z"
     
-    TMP_7Z="/tmp/Genghis_Khan_Release.7z"
-    TMP_DIR="/tmp/Genghis_Khan_Extract_$$"
+    TMP_7Z="$(mktemp --suffix=.7z "${TMPDIR:-/tmp}/Genghis_Khan_Release.XXXXXX")"
+    TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/Genghis_Khan_Extract.XXXXXX")"
+    trap 'rm -rf "$TMP_DIR" "$TMP_7Z"' EXIT
     
     if ! command -v 7z &>/dev/null && ! command -v 7za &>/dev/null; then
         echo "[INFO] 7z is required to extract game assets. Installing p7zip..."
@@ -106,7 +107,7 @@ Version=1.0
 Type=Application
 Name=成吉思汗之大漠英雄傳 (Genghis Khan: Desert Heroes)
 Comment=Turnkey Linux Edition of Genghis Khan with Authentic English & Chinese Modes
-Exec=$DIR/run_native.sh
+Exec="$DIR/run_native.sh"
 Icon=$DIR/assets/icon.png
 Path=$DIR
 Terminal=false
